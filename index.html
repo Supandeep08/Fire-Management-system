@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fire Station Incident Management System</title>
+  <meta name="description" content="Simple, Clean and Modern Fire Station Incident Management System built with HTML, CSS, and Vanilla JavaScript.">
+  
+  <!-- Google Fonts (Clean, Readable Inter font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Chart.js for Simple Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Clean & Simple Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="app-layout">
+    
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- ======================================================================= -->
+    <!-- SIMPLE & CLEAN SIDEBAR NAVIGATION                                       -->
+    <!-- ======================================================================= -->
+    <aside id="app-sidebar" class="app-sidebar">
+      
+      <!-- Station Branding Header -->
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <div class="logo-icon-wrap">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Fire Station 42</span>
+            <span class="brand-subtitle" id="sidebar-station-tag">Incident Management</span>
+          </div>
+        </div>
+        <button id="sidebar-close-btn" class="sidebar-close-btn" title="Close Menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Simple Station Status Indicator -->
+      <div class="sidebar-status-banner">
+        <span class="status-pulse-dot"></span>
+        <div class="status-info">
+          <span class="status-label">Station Status:</span>
+          <span class="status-val" id="sidebar-system-status">Normal &bull; Ready</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-nav">
+        
+        <div class="nav-section-title">MAIN MENU</div>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="#dashboard" class="nav-link active" data-view="dashboard">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#report-incident" class="nav-link" data-view="report-incident">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>Report New Incident</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#manage-incidents" class="nav-link" data-view="manage-incidents">
+              <i class="fa-solid fa-list-check"></i>
+              <span>Manage Incidents</span>
+              <span class="badge-nav-counter" id="nav-badge-active-incidents">0</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#dispatch-center" class="nav-link" data-view="dispatch-center">
+              <i class="fa-solid fa-truck-fast"></i>
+              <span>Dispatch Center</span>
+              <span class="badge-nav-counter badge-danger" id="nav-badge-pending-dispatch">0</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">RESOURCES</div>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="#vehicles" class="nav-link" data-view="vehicles">
+              <i class="fa-solid fa-truck-fire"></i>
+              <span>Fire Vehicles</span>
+              <span class="badge-nav-counter" id="nav-badge-available-vehicles">0</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#crew" class="nav-link" data-view="crew">
+              <i class="fa-solid fa-user-shield"></i>
+              <span>Firefighters (Crew)</span>
+              <span class="badge-nav-counter" id="nav-badge-available-crew">0</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">HISTORY & REPORTS</div>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="#incident-history" class="nav-link" data-view="incident-history">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Incident History</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#reports-analytics" class="nav-link" data-view="reports-analytics">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Reports & Analytics</span>
+            </a>
+          </li>
+        </ul>
+
+      </nav>
+
+    </aside>
+
+    <!-- ======================================================================= -->
+    <!-- MAIN CONTENT AREA                                                       -->
+    <!-- ======================================================================= -->
+    <div class="app-main">
+      
+      <!-- SIMPLE TOP NAVBAR -->
+      <header class="top-navbar">
+        <div class="top-nav-left">
+          <button id="sidebar-toggle-btn" class="nav-icon-btn" title="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="top-page-title">
+            <h1 id="current-view-title">Dashboard</h1>
+            <span class="current-view-breadcrumb" id="current-view-subtitle">Overview & Emergency Management</span>
+          </div>
+        </div>
+
+        <div class="top-nav-right">
+          <!-- Live Real-Time Clock -->
+          <div class="clock-display" title="Current Time">
+            <i class="fa-regular fa-clock"></i>
+            <div class="clock-data">
+              <span id="live-time" class="live-time">00:00:00</span>
+              <span id="live-date" class="live-date">Wed, 11 Nov 2026</span>
+            </div>
+          </div>
+
+          <!-- Sound Toggle -->
+          <button id="audio-toggle-btn" class="nav-icon-btn" title="Toggle Alert Sounds">
+            <i class="fa-solid fa-volume-high" id="audio-icon"></i>
+          </button>
+
+          <!-- Quick Action: Report Incident -->
+          <button id="quick-report-btn" class="btn btn-danger btn-sm">
+            <i class="fa-solid fa-plus"></i>
+            <span class="btn-text-responsive">Report Incident</span>
+          </button>
+
+          <!-- Station Badge -->
+          <div class="station-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span id="topbar-station-name">STATION 42</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW CONTAINER -->
+      <main class="main-body" id="main-content">
+
+        <!-- =================================================================== -->
+        <!-- 1. DASHBOARD VIEW                                                  -->
+        <!-- =================================================================== -->
+        <section id="view-dashboard" class="content-view active">
+          
+          <!-- Simple Critical Alert Banner (Shows when urgent calls exist) -->
+          <div id="dashboard-alert-banner" class="emergency-ticker-banner hidden">
+            <div class="ticker-beacon">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="ticker-content">
+              <strong>URGENT EMERGENCY:</strong>
+              <span id="dashboard-alert-text">High priority incident needs dispatch!</span>
+            </div>
+            <button class="btn btn-outline-light btn-xs" id="dashboard-alert-action-btn">
+              Dispatch Now <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <!-- 5 Clear KPI Summary Cards -->
+          <div class="stats-grid">
+            <div class="stat-card stat-total">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-fire-extinguisher"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Total Incidents</span>
+                <h3 class="stat-value" id="kpi-total-incidents">0</h3>
+                <span class="stat-trend trend-neutral">
+                  <i class="fa-solid fa-list"></i> All calls recorded
+                </span>
+              </div>
+            </div>
+
+            <div class="stat-card stat-active">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Active Calls</span>
+                <h3 class="stat-value" id="kpi-active-incidents">0</h3>
+                <span class="stat-trend trend-danger">
+                  <i class="fa-solid fa-circle-dot"></i> In progress
+                </span>
+              </div>
+            </div>
+
+            <div class="stat-card stat-resolved">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Resolved Calls</span>
+                <h3 class="stat-value" id="kpi-resolved-incidents">0</h3>
+                <span class="stat-trend trend-success" id="kpi-resolution-rate">
+                  <i class="fa-solid fa-check"></i> 100% resolved
+                </span>
+              </div>
+            </div>
+
+            <div class="stat-card stat-vehicles">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-truck-fire"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Available Trucks</span>
+                <h3 class="stat-value" id="kpi-available-vehicles">0 / 0</h3>
+                <span class="stat-trend trend-info">
+                  <i class="fa-solid fa-check-circle"></i> Ready at station
+                </span>
+              </div>
+            </div>
+
+            <div class="stat-card stat-crew">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-people-group"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Available Crew</span>
+                <h3 class="stat-value" id="kpi-available-crew">0 / 0</h3>
+                <span class="stat-trend trend-info">
+                  <i class="fa-solid fa-user-check"></i> On duty personnel
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Grid: Simple 2 Column Layout -->
+          <div class="dashboard-grid">
+            
+            <!-- Active Incidents Table -->
+            <div class="card card-active-incidents">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-triangle-exclamation text-danger"></i>
+                  <h2>Active Emergency Incidents</h2>
+                </div>
+                <a href="#manage-incidents" class="btn btn-outline-secondary btn-xs" data-view="manage-incidents">
+                  View All <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="data-table" id="dashboard-active-table">
+                    <thead>
+                      <tr>
+                        <th>Incident ID</th>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>Severity</th>
+                        <th>Reported</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboard-active-tbody">
+                      <!-- Rendered by script.js -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Severity Distribution Chart -->
+            <div class="card card-severity-chart">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-chart-pie text-orange"></i>
+                  <h2>Severity Distribution</h2>
+                </div>
+              </div>
+              <div class="card-body chart-body">
+                <div class="chart-container-donut">
+                  <canvas id="dashboardSeverityChart"></canvas>
+                </div>
+                <div class="chart-legend-custom" id="dashboard-severity-legend">
+                  <!-- Rendered by script.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Vehicle Fleet Status Overview -->
+            <div class="card card-fleet-status">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-truck-fire text-blue"></i>
+                  <h2>Fire Vehicle Fleet Status</h2>
+                </div>
+                <a href="#vehicles" class="btn btn-outline-secondary btn-xs" data-view="vehicles">
+                  View Vehicles <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+              <div class="card-body">
+                <div class="vehicle-mini-grid" id="dashboard-vehicle-mini-grid">
+                  <!-- Rendered by script.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity Stream -->
+            <div class="card card-activity-log">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-clock text-success"></i>
+                  <h2>Recent Activity Log</h2>
+                </div>
+                <span class="live-indicator"><span class="live-dot"></span> Live Updates</span>
+              </div>
+              <div class="card-body">
+                <div class="activity-timeline" id="dashboard-activity-timeline">
+                  <!-- Rendered by script.js -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 2. REPORT NEW INCIDENT VIEW (SIMPLE INTAKE FORM)                    -->
+        <!-- =================================================================== -->
+        <section id="view-report-incident" class="content-view">
+          <div class="content-container-narrow">
+            
+            <div class="card form-card">
+              <div class="card-header-styled">
+                <div class="header-icon-box">
+                  <i class="fa-solid fa-phone-volume"></i>
+                </div>
+                <div>
+                  <h2>Report Emergency Incident</h2>
+                  <p class="text-muted">Enter the emergency details below to register the call for immediate dispatch.</p>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <form id="incident-report-form" novalidate>
+                  
+                  <div class="form-row form-row-2">
+                    <!-- Incident ID (Auto Generated) -->
+                    <div class="form-group">
+                      <label for="inc-id" class="form-label">
+                        Incident ID <span class="badge-auto">Auto-Generated</span>
+                      </label>
+                      <input type="text" id="inc-id" class="form-control form-control-mono" readonly>
+                    </div>
+
+                    <!-- Date & Time (Auto Generated) -->
+                    <div class="form-group">
+                      <label for="inc-datetime" class="form-label">
+                        Date & Time <span class="text-danger">*</span>
+                      </label>
+                      <input type="datetime-local" id="inc-datetime" class="form-control" required>
+                    </div>
+                  </div>
+
+                  <div class="form-row form-row-2">
+                    <!-- Incident Type -->
+                    <div class="form-group">
+                      <label for="inc-type" class="form-label">
+                        Incident Type <span class="text-danger">*</span>
+                      </label>
+                      <select id="inc-type" class="form-select" required>
+                        <option value="">-- Select Type --</option>
+                        <option value="Residential Fire">Residential Fire</option>
+                        <option value="Commercial Fire">Commercial Fire</option>
+                        <option value="Forest Fire">Forest Fire</option>
+                        <option value="Vehicle Fire">Vehicle Fire</option>
+                        <option value="Gas Leakage">Gas Leakage</option>
+                        <option value="Rescue Operation">Rescue Operation</option>
+                        <option value="Electrical Fire">Electrical Fire</option>
+                        <option value="Other Emergency">Other Emergency</option>
+                      </select>
+                    </div>
+
+                    <!-- Area / City Sector -->
+                    <div class="form-group">
+                      <label for="inc-area" class="form-label">
+                        Area / Sector <span class="text-danger">*</span>
+                      </label>
+                      <select id="inc-area" class="form-select" required>
+                        <option value="">-- Select Area / City Sector --</option>
+                        <option value="Connaught Place / Central Market">Connaught Place / Central Market</option>
+                        <option value="Okhla Industrial Area">Okhla Industrial Area</option>
+                        <option value="Shivaji Nagar Residential">Shivaji Nagar Residential</option>
+                        <option value="Karol Bagh Commercial Hub">Karol Bagh Commercial Hub</option>
+                        <option value="Rohini & North Suburbs">Rohini & North Suburbs</option>
+                        <option value="National Highway 48 Corridor">National Highway 48 Corridor</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Location / Address -->
+                  <div class="form-group">
+                    <label for="inc-location" class="form-label">
+                      Incident Location / Street Address <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="inc-location" class="form-control" placeholder="e.g. Flat 402, Shanti Kunj, Shivaji Nagar" required>
+                  </div>
+
+                  <!-- Severity Selector -->
+                  <div class="form-group">
+                    <label class="form-label">
+                      Severity Level <span class="text-danger">*</span>
+                    </label>
+                    <div class="severity-card-selector">
+                      <label class="severity-option severity-low">
+                        <input type="radio" name="inc-severity" value="Low" required>
+                        <div class="severity-box">
+                          <div class="sev-icon"><i class="fa-solid fa-circle-check"></i></div>
+                          <div class="sev-title">Low</div>
+                          <div class="sev-desc">Minor incident</div>
+                        </div>
+                      </label>
+                      <label class="severity-option severity-medium">
+                        <input type="radio" name="inc-severity" value="Medium" checked required>
+                        <div class="severity-box">
+                          <div class="sev-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                          <div class="sev-title">Medium</div>
+                          <div class="sev-desc">Moderate risk</div>
+                        </div>
+                      </label>
+                      <label class="severity-option severity-high">
+                        <input type="radio" name="inc-severity" value="High" required>
+                        <div class="severity-box">
+                          <div class="sev-icon"><i class="fa-solid fa-fire"></i></div>
+                          <div class="sev-title">High</div>
+                          <div class="sev-desc">Spreading fast</div>
+                        </div>
+                      </label>
+                      <label class="severity-option severity-critical">
+                        <input type="radio" name="inc-severity" value="Critical" required>
+                        <div class="severity-box">
+                          <div class="sev-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                          <div class="sev-title">Critical</div>
+                          <div class="sev-desc">Extreme danger</div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Description -->
+                  <div class="form-group">
+                    <label for="inc-desc" class="form-label">
+                      Incident Description <span class="text-danger">*</span>
+                    </label>
+                    <textarea id="inc-desc" class="form-control" rows="3" placeholder="Describe the fire or emergency situation in detail..." required></textarea>
+                  </div>
+
+                  <!-- Reporter Information -->
+                  <div class="form-row form-row-2">
+                    <div class="form-group">
+                      <label for="inc-reporter" class="form-label">
+                        Reporter / Caller Name <span class="text-danger">*</span>
+                      </label>
+                      <input type="text" id="inc-reporter" class="form-control" placeholder="e.g. Ramesh Gupta" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="inc-contact" class="form-label">
+                        Contact Phone Number <span class="text-danger">*</span>
+                      </label>
+                      <input type="tel" id="inc-contact" class="form-control" placeholder="e.g. +91 98101 23456" required>
+                    </div>
+                  </div>
+
+                  <!-- Form Action Buttons -->
+                  <div class="form-actions">
+                    <button type="reset" class="btn btn-secondary" id="btn-reset-report">
+                      <i class="fa-solid fa-rotate-left"></i> Reset Form
+                    </button>
+                    <button type="submit" class="btn btn-danger" id="btn-submit-report">
+                      <i class="fa-solid fa-paper-plane"></i> Submit Incident
+                    </button>
+                  </div>
+
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 3. MANAGE INCIDENTS VIEW                                            -->
+        <!-- =================================================================== -->
+        <section id="view-manage-incidents" class="content-view">
+          <div class="card">
+            
+            <!-- Filter & Search Toolbar -->
+            <div class="table-toolbar">
+              <div class="toolbar-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="filter-incident-search" class="form-control" placeholder="Search incidents by ID, location, or caller...">
+              </div>
+              
+              <div class="toolbar-filters">
+                <!-- Severity Filter -->
+                <div class="filter-group">
+                  <label for="filter-incident-severity">Severity:</label>
+                  <select id="filter-incident-severity" class="form-select form-select-sm">
+                    <option value="ALL">All Severities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+
+                <!-- Type Filter -->
+                <div class="filter-group">
+                  <label for="filter-incident-type">Type:</label>
+                  <select id="filter-incident-type" class="form-select form-select-sm">
+                    <option value="ALL">All Types</option>
+                    <option value="Residential Fire">Residential Fire</option>
+                    <option value="Commercial Fire">Commercial Fire</option>
+                    <option value="Forest Fire">Forest Fire</option>
+                    <option value="Vehicle Fire">Vehicle Fire</option>
+                    <option value="Gas Leakage">Gas Leakage</option>
+                    <option value="Rescue Operation">Rescue Operation</option>
+                    <option value="Electrical Fire">Electrical Fire</option>
+                    <option value="Other Emergency">Other Emergency</option>
+                  </select>
+                </div>
+
+                <!-- Status Filter -->
+                <div class="filter-group">
+                  <label for="filter-incident-status">Status:</label>
+                  <select id="filter-incident-status" class="form-select form-select-sm">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Reported">Reported</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Resources Assigned">Resources Assigned</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="On Scene">On Scene</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </div>
+
+                <!-- Reset Filters Button -->
+                <button id="btn-reset-incident-filters" class="btn btn-outline-secondary btn-sm" title="Reset Filters">
+                  <i class="fa-solid fa-filter-circle-xmark"></i>
+                </button>
+              </div>
+
+              <div class="toolbar-actions">
+                <button id="btn-goto-report" class="btn btn-danger btn-sm">
+                  <i class="fa-solid fa-plus"></i> New Incident
+                </button>
+              </div>
+            </div>
+
+            <!-- Table of Incidents -->
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="data-table" id="table-incidents">
+                  <thead>
+                    <tr>
+                      <th>Incident ID</th>
+                      <th>Type</th>
+                      <th>Location / Area</th>
+                      <th>Severity</th>
+                      <th>Date & Time</th>
+                      <th>Vehicle</th>
+                      <th>Crew</th>
+                      <th>Status</th>
+                      <th class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-incidents">
+                    <!-- Rendered by script.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Table Footer -->
+            <div class="table-footer">
+              <span id="incidents-count-info" class="text-muted">Showing 0 of 0 incidents</span>
+              <div class="badge-legend">
+                <span class="legend-item"><span class="badge badge-sev-low">Low</span></span>
+                <span class="legend-item"><span class="badge badge-sev-medium">Medium</span></span>
+                <span class="legend-item"><span class="badge badge-sev-high">High</span></span>
+                <span class="legend-item"><span class="badge badge-sev-critical">Critical</span></span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 4. VEHICLE MANAGEMENT VIEW                                          -->
+        <!-- =================================================================== -->
+        <section id="view-vehicles" class="content-view">
+          
+          <!-- Summary Row -->
+          <div class="fleet-kpi-bar">
+            <div class="kpi-pill"><span class="kpi-num" id="veh-kpi-total">0</span> Total Vehicles</div>
+            <div class="kpi-pill kpi-pill-success"><span class="kpi-num" id="veh-kpi-available">0</span> Available</div>
+            <div class="kpi-pill kpi-pill-danger"><span class="kpi-num" id="veh-kpi-dispatched">0</span> Dispatched</div>
+            <div class="kpi-pill kpi-pill-warning"><span class="kpi-num" id="veh-kpi-maintenance">0</span> Maintenance</div>
+          </div>
+
+          <div class="card">
+            <!-- Vehicle Toolbar -->
+            <div class="table-toolbar">
+              <div class="toolbar-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="filter-vehicle-search" class="form-control" placeholder="Search vehicle name, ID, or plate...">
+              </div>
+
+              <div class="toolbar-filters">
+                <div class="filter-group">
+                  <label for="filter-vehicle-type">Type:</label>
+                  <select id="filter-vehicle-type" class="form-select form-select-sm">
+                    <option value="ALL">All Types</option>
+                    <option value="Fire Engine">Fire Engine</option>
+                    <option value="Water Tanker">Water Tanker</option>
+                    <option value="Fire Rescue Truck">Fire Rescue Truck</option>
+                    <option value="Ambulance">Ambulance</option>
+                    <option value="Ladder Truck">Ladder Truck</option>
+                    <option value="Quick Response Vehicle">Quick Response Vehicle</option>
+                  </select>
+                </div>
+
+                <div class="filter-group">
+                  <label for="filter-vehicle-status">Status:</label>
+                  <select id="filter-vehicle-status" class="form-select form-select-sm">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Available">Available</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="On Duty">On Duty</option>
+                    <option value="Maintenance">Maintenance</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="toolbar-actions">
+                <button id="btn-add-vehicle" class="btn btn-primary btn-sm">
+                  <i class="fa-solid fa-plus"></i> Add New Vehicle
+                </button>
+              </div>
+            </div>
+
+            <!-- Vehicles Grid Card Display -->
+            <div class="card-body">
+              <div class="vehicles-card-grid" id="vehicles-card-grid">
+                <!-- Rendered by script.js -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 5. CREW MANAGEMENT VIEW                                             -->
+        <!-- =================================================================== -->
+        <section id="view-crew" class="content-view">
+          
+          <!-- Summary Row -->
+          <div class="fleet-kpi-bar">
+            <div class="kpi-pill"><span class="kpi-num" id="crew-kpi-total">0</span> Total Firefighters</div>
+            <div class="kpi-pill kpi-pill-success"><span class="kpi-num" id="crew-kpi-available">0</span> Available</div>
+            <div class="kpi-pill kpi-pill-danger"><span class="kpi-num" id="crew-kpi-dispatched">0</span> Dispatched</div>
+            <div class="kpi-pill kpi-pill-warning"><span class="kpi-num" id="crew-kpi-offduty">0</span> Off Duty</div>
+          </div>
+
+          <div class="card">
+            <!-- Crew Toolbar -->
+            <div class="table-toolbar">
+              <div class="toolbar-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="filter-crew-search" class="form-control" placeholder="Search by name, ID, or phone...">
+              </div>
+
+              <div class="toolbar-filters">
+                <div class="filter-group">
+                  <label for="filter-crew-designation">Role:</label>
+                  <select id="filter-crew-designation" class="form-select form-select-sm">
+                    <option value="ALL">All Roles</option>
+                    <option value="Fire Officer">Fire Officer</option>
+                    <option value="Firefighter">Firefighter</option>
+                    <option value="Driver">Driver</option>
+                    <option value="Rescue Specialist">Rescue Specialist</option>
+                    <option value="Team Leader">Team Leader</option>
+                    <option value="Paramedic">Paramedic</option>
+                  </select>
+                </div>
+
+                <div class="filter-group">
+                  <label for="filter-crew-status">Availability:</label>
+                  <select id="filter-crew-status" class="form-select form-select-sm">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Available">Available</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="Off Duty">Off Duty</option>
+                    <option value="On Leave">On Leave</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="toolbar-actions">
+                <button id="btn-add-crew" class="btn btn-primary btn-sm">
+                  <i class="fa-solid fa-user-plus"></i> Add Crew Member
+                </button>
+              </div>
+            </div>
+
+            <!-- Crew Grid -->
+            <div class="card-body">
+              <div class="crew-card-grid" id="crew-card-grid">
+                <!-- Rendered by script.js -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 6. DISPATCH CENTER VIEW                                             -->
+        <!-- =================================================================== -->
+        <section id="view-dispatch-center" class="content-view">
+          
+          <div class="dispatch-layout">
+            
+            <!-- Left Panel: Incident Queue -->
+            <div class="dispatch-sidebar card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-list-ol text-danger"></i>
+                  <h2>1. Select Incident</h2>
+                </div>
+                <span class="badge badge-danger" id="dispatch-queue-count">0</span>
+              </div>
+              
+              <div class="dispatch-queue-filter">
+                <input type="text" id="dispatch-queue-search" class="form-control form-control-sm" placeholder="Search active calls...">
+              </div>
+
+              <div class="dispatch-queue-list" id="dispatch-queue-list">
+                <!-- Rendered by script.js -->
+              </div>
+            </div>
+
+            <!-- Right Panel: Dispatch Workspace -->
+            <div class="dispatch-workspace card" id="dispatch-workspace">
+              
+              <!-- Empty state when no incident is selected -->
+              <div id="dispatch-empty-state" class="dispatch-empty-state">
+                <i class="fa-solid fa-truck-fast"></i>
+                <h3>Select an Incident to Dispatch</h3>
+                <p class="text-muted">Click any incident from the left queue to assign fire trucks and response crew members.</p>
+              </div>
+
+              <!-- Active Incident Dispatch Console -->
+              <div id="dispatch-console" class="dispatch-console hidden">
+                
+                <!-- Incident Header Banner -->
+                <div class="dispatch-incident-banner" id="disp-banner">
+                  <div class="disp-banner-main">
+                    <div class="disp-badge-row">
+                      <span class="badge" id="disp-sev-badge">CRITICAL</span>
+                      <span class="badge badge-secondary" id="disp-id-badge">INC-2026-0001</span>
+                      <span class="disp-time" id="disp-time-badge"><i class="fa-regular fa-clock"></i> 2026-11-11 20:30</span>
+                    </div>
+                    <h2 class="disp-type-title" id="disp-type-title">Commercial Fire</h2>
+                    <div class="disp-location-row">
+                      <i class="fa-solid fa-location-dot text-danger"></i>
+                      <span id="disp-location-text">City Centre Mall, 2nd Floor, MG Road</span>
+                    </div>
+                    <p class="disp-desc-text" id="disp-desc-text">Commercial kitchen chimney fire with heavy smoke.</p>
+                  </div>
+                  
+                  <div class="disp-reporter-box">
+                    <div class="disp-reporter-label">CALLER DETAILS</div>
+                    <div class="disp-reporter-name" id="disp-reporter-name">Ramesh Gupta</div>
+                    <div class="disp-reporter-phone" id="disp-reporter-phone"><i class="fa-solid fa-phone"></i> +91 98101 23456</div>
+                  </div>
+                </div>
+
+                <!-- Simple Workflow Stepper -->
+                <div class="stepper-wrapper">
+                  <div class="stepper-track">
+                    <div class="step-item" data-step="Reported">
+                      <div class="step-circle">1</div>
+                      <div class="step-label">Reported</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item" data-step="Under Review">
+                      <div class="step-circle">2</div>
+                      <div class="step-label">Review</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item" data-step="Resources Assigned">
+                      <div class="step-circle">3</div>
+                      <div class="step-label">Assigned</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item" data-step="Dispatched">
+                      <div class="step-circle">4</div>
+                      <div class="step-label">Dispatched</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item" data-step="On Scene">
+                      <div class="step-circle">5</div>
+                      <div class="step-label">On Scene</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item" data-step="Resolved">
+                      <div class="step-circle">6</div>
+                      <div class="step-label">Resolved</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Resource Allocation Section -->
+                <div class="dispatch-allocation-grid">
+                  
+                  <!-- Vehicle Allocation -->
+                  <div class="alloc-box">
+                    <div class="alloc-title">
+                      <i class="fa-solid fa-truck-fire text-secondary"></i>
+                      <h3>Assign Fire Vehicle</h3>
+                    </div>
+                    <div class="form-group">
+                      <label for="disp-select-vehicle" class="form-label">Available Fire Trucks:</label>
+                      <select id="disp-select-vehicle" class="form-select">
+                        <!-- Populated by script.js -->
+                      </select>
+                    </div>
+                    <div id="disp-selected-vehicle-preview" class="vehicle-preview-badge">
+                      <i class="fa-solid fa-circle-info"></i> Select a vehicle above.
+                    </div>
+                  </div>
+
+                  <!-- Crew Allocation -->
+                  <div class="alloc-box">
+                    <div class="alloc-title">
+                      <i class="fa-solid fa-people-group text-accent"></i>
+                      <h3>Assign Crew Members</h3>
+                    </div>
+                    <p class="text-muted text-xs mb-2">Check available firefighters to assign:</p>
+                    <div class="crew-select-list" id="disp-crew-checklist">
+                      <!-- Populated by script.js -->
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Command Actions Bar -->
+                <div class="dispatch-actions-bar">
+                  <div class="action-status-indicator">
+                    <span>Status:</span>
+                    <strong id="disp-current-status-tag" class="badge badge-info">Reported</strong>
+                  </div>
+
+                  <div class="action-buttons-group">
+                    <button id="btn-disp-review" class="btn btn-secondary">
+                      <i class="fa-solid fa-eye"></i> Mark Under Review
+                    </button>
+                    <button id="btn-disp-assign" class="btn btn-warning">
+                      <i class="fa-solid fa-truck-fast"></i> Assign & Dispatch
+                    </button>
+                    <button id="btn-disp-onscene" class="btn btn-info">
+                      <i class="fa-solid fa-location-crosshairs"></i> Mark On Scene
+                    </button>
+                    <button id="btn-disp-resolve" class="btn btn-success">
+                      <i class="fa-solid fa-check"></i> Mark Resolved
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 7. INCIDENT HISTORY VIEW                                            -->
+        <!-- =================================================================== -->
+        <section id="view-incident-history" class="content-view">
+          <div class="card">
+            
+            <!-- History Toolbar -->
+            <div class="table-toolbar">
+              <div class="toolbar-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="filter-history-search" class="form-control" placeholder="Search past incidents by ID or location...">
+              </div>
+
+              <div class="toolbar-filters">
+                <div class="filter-group">
+                  <label for="filter-history-from">From:</label>
+                  <input type="date" id="filter-history-from" class="form-control form-control-sm">
+                </div>
+                <div class="filter-group">
+                  <label for="filter-history-to">To:</label>
+                  <input type="date" id="filter-history-to" class="form-control form-control-sm">
+                </div>
+                <div class="filter-group">
+                  <label for="filter-history-severity">Severity:</label>
+                  <select id="filter-history-severity" class="form-select form-select-sm">
+                    <option value="ALL">All Severities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+                <button id="btn-reset-history-filters" class="btn btn-outline-secondary btn-sm" title="Clear Filters">
+                  <i class="fa-solid fa-filter-circle-xmark"></i>
+                </button>
+              </div>
+
+              <div class="toolbar-actions">
+                <button id="btn-export-history-csv" class="btn btn-outline-primary btn-sm">
+                  <i class="fa-solid fa-file-arrow-down"></i> Export CSV
+                </button>
+              </div>
+            </div>
+
+            <!-- History Records Table -->
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="data-table" id="table-history">
+                  <thead>
+                    <tr>
+                      <th>Incident ID</th>
+                      <th>Type</th>
+                      <th>Location</th>
+                      <th>Severity</th>
+                      <th>Vehicle</th>
+                      <th>Crew</th>
+                      <th>Reported</th>
+                      <th>Resolved</th>
+                      <th>Final Status</th>
+                      <th class="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-history">
+                    <!-- Rendered by script.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="table-footer">
+              <span id="history-count-info" class="text-muted">Showing 0 resolved incidents</span>
+              <span class="history-archived-tag"><i class="fa-solid fa-box-archive"></i> Saved in LocalStorage</span>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 8. REPORTS & ANALYTICS VIEW                                         -->
+        <!-- =================================================================== -->
+        <section id="view-reports-analytics" class="content-view">
+          
+          <!-- Summary Row -->
+          <div class="analytics-kpi-grid">
+            <div class="kpi-box">
+              <span class="kpi-box-title">Total Calls</span>
+              <h2 id="analytics-total-calls">0</h2>
+              <span class="kpi-box-sub text-muted">All time recorded</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-box-title">Resolution Rate</span>
+              <h2 id="analytics-resolution-rate" class="text-success">0%</h2>
+              <span class="kpi-box-sub text-success"><i class="fa-solid fa-check"></i> Overall performance</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-box-title">Avg Response Time</span>
+              <h2 id="analytics-avg-response">6.4 <span class="unit">min</span></h2>
+              <span class="kpi-box-sub text-info"><i class="fa-solid fa-clock"></i> Quick turnout</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-box-title">Fleet Utilization</span>
+              <h2 id="analytics-fleet-util" class="text-orange">0%</h2>
+              <span class="kpi-box-sub text-orange"><i class="fa-solid fa-truck"></i> Deployed assets</span>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="analytics-charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-chart-pie text-secondary"></i>
+                  <h2>Incidents by Severity</h2>
+                </div>
+              </div>
+              <div class="card-body chart-body">
+                <div class="chart-container">
+                  <canvas id="analyticsSeverityChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-chart-column text-accent"></i>
+                  <h2>Incidents by Type</h2>
+                </div>
+              </div>
+              <div class="card-body chart-body">
+                <div class="chart-container">
+                  <canvas id="analyticsTypeChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2 -->
+          <div class="analytics-charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-chart-simple text-blue"></i>
+                  <h2>Resolved vs Active Incidents</h2>
+                </div>
+              </div>
+              <div class="card-body chart-body">
+                <div class="chart-container">
+                  <canvas id="analyticsStatusChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <i class="fa-solid fa-truck-shield text-success"></i>
+                  <h2>Vehicle Status Overview</h2>
+                </div>
+              </div>
+              <div class="card-body chart-body">
+                <div class="chart-container">
+                  <canvas id="analyticsFleetChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DIALOGS                                                             -->
+  <!-- ========================================================================= -->
+
+  <!-- 1. VIEW INCIDENT DETAILS MODAL -->
+  <div id="modal-view-incident" class="modal-backdrop">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge" id="modal-view-badge">CRITICAL</span>
+          <h3 id="modal-view-title">Incident Details</h3>
+        </div>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body" id="modal-view-body">
+        <!-- Rendered by script.js -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal>Close</button>
+        <button class="btn btn-danger" id="modal-view-dispatch-btn">
+          <i class="fa-solid fa-truck-fast"></i> Open in Dispatch
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. EDIT INCIDENT MODAL -->
+  <div id="modal-edit-incident" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-edit-title">Edit Incident Details</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-edit-incident">
+          <input type="hidden" id="edit-inc-id">
+          
+          <div class="form-group">
+            <label class="form-label">Incident ID</label>
+            <input type="text" id="edit-inc-id-display" class="form-control form-control-mono" readonly>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="edit-inc-type" class="form-label">Type</label>
+              <select id="edit-inc-type" class="form-select" required>
+                <option value="Residential Fire">Residential Fire</option>
+                <option value="Commercial Fire">Commercial Fire</option>
+                <option value="Forest Fire">Forest Fire</option>
+                <option value="Vehicle Fire">Vehicle Fire</option>
+                <option value="Gas Leakage">Gas Leakage</option>
+                <option value="Rescue Operation">Rescue Operation</option>
+                <option value="Electrical Fire">Electrical Fire</option>
+                <option value="Other Emergency">Other Emergency</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="edit-inc-severity" class="form-label">Severity</label>
+              <select id="edit-inc-severity" class="form-select" required>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-inc-location" class="form-label">Location Address</label>
+            <input type="text" id="edit-inc-location" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-inc-status" class="form-label">Status</label>
+            <select id="edit-inc-status" class="form-select" required>
+              <option value="Reported">Reported</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Resources Assigned">Resources Assigned</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="On Scene">On Scene</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-inc-desc" class="form-label">Description</label>
+            <textarea id="edit-inc-desc" class="form-control" rows="3" required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ADD / EDIT VEHICLE MODAL -->
+  <div id="modal-vehicle" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-vehicle-title">Add Fire Vehicle</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-vehicle">
+          <input type="hidden" id="veh-mode" value="add">
+          <input type="hidden" id="veh-target-id">
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="veh-id-input" class="form-label">Vehicle ID</label>
+              <input type="text" id="veh-id-input" class="form-control form-control-mono" required>
+            </div>
+            <div class="form-group">
+              <label for="veh-name-input" class="form-label">Vehicle Name</label>
+              <input type="text" id="veh-name-input" class="form-control" placeholder="e.g. Engine 01" required>
+            </div>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="veh-type-input" class="form-label">Vehicle Type</label>
+              <select id="veh-type-input" class="form-select" required>
+                <option value="Fire Engine">Fire Engine</option>
+                <option value="Water Tanker">Water Tanker</option>
+                <option value="Fire Rescue Truck">Fire Rescue Truck</option>
+                <option value="Ambulance">Ambulance</option>
+                <option value="Ladder Truck">Ladder Truck</option>
+                <option value="Quick Response Vehicle">Quick Response Vehicle</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="veh-reg-input" class="form-label">Registration Number</label>
+              <input type="text" id="veh-reg-input" class="form-control" placeholder="e.g. DL 01 FE 4201" required>
+            </div>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="veh-status-input" class="form-label">Availability Status</label>
+              <select id="veh-status-input" class="form-select" required>
+                <option value="Available">Available</option>
+                <option value="Dispatched">Dispatched</option>
+                <option value="On Duty">On Duty</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="veh-location-input" class="form-label">Current Bay / Location</label>
+              <input type="text" id="veh-location-input" class="form-control" placeholder="e.g. Bay 1 - Central Fire Station" required>
+            </div>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="veh-water-input" class="form-label">Water Capacity</label>
+              <input type="text" id="veh-water-input" class="form-control" placeholder="e.g. 2,500 L" value="100%">
+            </div>
+            <div class="form-group">
+              <label for="veh-fuel-input" class="form-label">Fuel Level</label>
+              <input type="text" id="veh-fuel-input" class="form-control" placeholder="e.g. 100%" value="100%">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-vehicle">Save Vehicle</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ADD / EDIT CREW MODAL -->
+  <div id="modal-crew" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-crew-title">Add Firefighter</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-crew">
+          <input type="hidden" id="crew-mode" value="add">
+          <input type="hidden" id="crew-target-id">
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="crew-id-input" class="form-label">Employee ID</label>
+              <input type="text" id="crew-id-input" class="form-control form-control-mono" required>
+            </div>
+            <div class="form-group">
+              <label for="crew-name-input" class="form-label">Full Name</label>
+              <input type="text" id="crew-name-input" class="form-control" placeholder="e.g. Vikram Singh" required>
+            </div>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="crew-designation-input" class="form-label">Designation / Role</label>
+              <select id="crew-designation-input" class="form-select" required>
+                <option value="Fire Officer">Fire Officer</option>
+                <option value="Firefighter">Firefighter</option>
+                <option value="Driver">Driver</option>
+                <option value="Rescue Specialist">Rescue Specialist</option>
+                <option value="Team Leader">Team Leader</option>
+                <option value="Paramedic">Paramedic</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="crew-phone-input" class="form-label">Phone Number</label>
+              <input type="text" id="crew-phone-input" class="form-control" placeholder="e.g. +91 98220 12345" required>
+            </div>
+          </div>
+
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label for="crew-team-input" class="form-label">Team / Shift</label>
+              <select id="crew-team-input" class="form-select" required>
+                <option value="Alpha Shift">Alpha Shift</option>
+                <option value="Bravo Shift">Bravo Shift</option>
+                <option value="Charlie Shift">Charlie Shift</option>
+                <option value="Rescue Squad">Rescue Squad</option>
+                <option value="Hazmat Squad">Hazmat Squad</option>
+                <option value="Command">Command</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="crew-status-input" class="form-label">Availability</label>
+              <select id="crew-status-input" class="form-select" required>
+                <option value="Available">Available</option>
+                <option value="Dispatched">Dispatched</option>
+                <option value="Off Duty">Off Duty</option>
+                <option value="On Leave">On Leave</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-crew">Save Firefighter</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. RESOLVE INCIDENT MODAL -->
+  <div id="modal-resolve" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-check text-success"></i> Mark Incident Resolved</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>You are resolving incident <strong id="resolve-target-id">INC-XXXX</strong>.</p>
+        <p class="text-muted text-sm">Assigned vehicles and crew members will automatically become <strong>Available</strong> again.</p>
+        
+        <div class="form-group mt-3">
+          <label for="resolve-notes-input" class="form-label">Resolution Notes / Action Taken:</label>
+          <textarea id="resolve-notes-input" class="form-control" rows="3" placeholder="e.g. Fire put out successfully. All civilians safe. Area cleared." required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button class="btn btn-success" id="btn-confirm-resolve">
+          <i class="fa-solid fa-check"></i> Complete & Free Resources
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. CONFIRMATION DIALOG MODAL -->
+  <div id="modal-confirm" class="modal-backdrop">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h3 id="modal-confirm-title">Confirm Action</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-confirm-msg">Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button class="btn btn-danger" id="modal-confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. PRINTABLE INCIDENT REPORT MODAL -->
+  <div id="modal-report-print" class="modal-backdrop">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-file-lines text-primary"></i> Incident Report Summary</h3>
+        <button class="modal-close-btn" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="printable-incident-sheet" class="printable-incident-sheet">
+          <!-- Rendered by script.js -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal>Close</button>
+        <button class="btn btn-primary" id="btn-trigger-print">
+          <i class="fa-solid fa-print"></i> Print Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic JavaScript -->
+  <script src="js/script.js"></script>
+</body>
+</html>
